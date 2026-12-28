@@ -82,6 +82,11 @@ if (new URLSearchParams(location.search).get('bake') !== '1') window.firstLive =
 	#follow.on { background: var(--chip); color: var(--accent); }
 	.note { color: var(--soft); font-size: 12px; margin: 6px 0 4px; }
 	#toast { left: 50%; bottom: 40px; transform: translateX(-50%); padding: 8px 14px; font-weight: 550; }
+	#idle-prompt { top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 15; width: min(340px, calc(100% - 32px)); padding: 18px 20px; text-align: center; }
+	#idle-prompt h2 { margin: 0 0 6px; font-size: 16px; font-weight: 650; }
+	#idle-prompt p { margin: 0 0 14px; color: var(--soft); font-size: 13px; }
+	#idle-resume { width: 100%; padding: 10px 14px; font-size: 13px; font-weight: 600; background: var(--accent); border-color: var(--accent); color: #fff; cursor: pointer; }
+	#idle-resume:hover { filter: brightness(0.92); }
 	#board { display: flex; flex-direction: column; max-height: 45vh; margin: 0 -14px; }
 	#board .tabs { display: flex; border-bottom: 1px solid var(--line); }
 	#board .tabs button { flex: 1; border: 0; border-radius: 0; background: none; padding: 6px; font-weight: 550; color: var(--soft); border-bottom: 2px solid transparent; }
@@ -233,6 +238,11 @@ if (new URLSearchParams(location.search).get('bake') !== '1') window.firstLive =
 	<details id="more-d" class="fold"><summary>Details</summary><div id="details"></div></details>
 </div>
 <div id="toast" class="card" hidden></div>
+<div id="idle-prompt" class="card" role="dialog" aria-labelledby="idle-title" hidden>
+	<h2 id="idle-title">Live updates paused</h2>
+	<p>Paused after 10 minutes of inactivity to keep live feed usage low.</p>
+	<button id="idle-resume" type="button">Continue refreshing</button>
+</div>
 
 <section id="visit" class="card" aria-labelledby="visit-title" hidden>
 	<button id="visit-close" aria-label="Dismiss flight status">×</button>

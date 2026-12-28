@@ -11,7 +11,8 @@ RUN mkdir -p /app/data
 
 ENV NODE_ENV=production \
     PORT=8787 \
-    TZ=Australia/Melbourne
+    TZ=Australia/Melbourne \
+    NODE_OPTIONS="--dns-result-order=ipv4first --no-network-family-autoselection"
 
 EXPOSE 8787
 VOLUME ["/app/data"]

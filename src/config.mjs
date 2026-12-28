@@ -69,7 +69,7 @@ export const AIRPORT_FEED = env('AIRPORT_FEED') === '1'
  * adsb.lol by its daily count (ADSB_LOL_* below on the Mac, src/pace.mjs on the Worker), FlyItalyADSB 10 s (30 a
  * minute on its free key, 300,000 a month), adsb.fi 1 s.
  */
-export const FLOOR_MS = { adsbLol: 0, adsbFi: 1000, flyItaly: 10_000 }
+export const FLOOR_MS = { adsbLol: 0, adsbFi: 20_000, flyItaly: 10_000 }
 /** Each source's key: the setting it is read from, the header it goes in, and whether the source answers without one. */
 export const KEYS = { adsbLol: { name: 'ADSB_LOL_KEY', header: 'x-api-key' }, flyItaly: { name: 'FLYITALYADSB_KEY', header: 'X-Api-Key', needed: true } }
 /** A source that answers 403 is left out for this long, in ms. */
@@ -97,7 +97,7 @@ export const EVERY = { adsb: 6000, flights: 60_000, metar: 10 * 60_000, nowcast:
 export const BUSES_FLOOR_MS = 30_000
 export const ADSB_LOL_KEY = env('ADSB_LOL_KEY')
 export const ADSB_LOL_PER_DAY = ADSB_LOL_KEY ? 1000 : 500
-export const ADSB_LOL_HOURS = 8
+export const ADSB_LOL_HOURS = 3
 /**
  * Its pace changes with the field: a third of the even gap while anything taxis, lands or takes off (World.busy),
  * three times it while all is still, and three times it always once a fifth of the day's quota is left.

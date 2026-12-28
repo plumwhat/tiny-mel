@@ -534,25 +534,63 @@ let okAt = 0
 const FIRST_FRESH_MS = 5000
 /** Set when the page could not start: it then asks nothing more. */
 let dead = false
+/** Pause live polling after this much inactivity (ms) and ask the user to continue. */
+const IDLE_PAUSE_MS = 10 * 60_000
+let idlePaused = false
+let idleTimer
 /**
  * The one loop asking for what is live (public/shared/net.js): every POLL_MS, or HOSTED_POLL_MS for the hosted page;
  * after a failure a wait that grows (from 2 s to a minute, never sooner than the server's Retry-After), so that a first
- * failure never falls into fast asking; never while the tab is hidden.
+ * failure never falls into fast asking; never while the tab is hidden or paused for inactivity.
  */
-const livePoll = createPoller({ run: poll, every: () => (data?.hosted ? HOSTED_POLL_MS : POLL_MS), hidden: () => document.hidden || bake || dead })
+const livePoll = createPoller({ run: poll, every: () => (data?.hosted ? HOSTED_POLL_MS : POLL_MS), hidden: () => document.hidden || bake || dead || idlePaused })
 /** id -> { route, aircraft }: what a moving aircraft's card said of it, for when it stands parked. */
 const known = new Map()
+function pauseForIdle() {
+	if (bake || dead || idlePaused) return
+	idlePaused = true
+	clearTimeout(idleTimer)
+	idleTimer = undefined
+	livePoll.stop()
+	boards.stop()
+	const el = $('idle-prompt')
+	if (el) el.hidden = false
+}
+function resetIdleTimer() {
+	clearTimeout(idleTimer)
+	idleTimer = undefined
+	if (bake || dead || idlePaused || document.hidden) return
+	idleTimer = setTimeout(pauseForIdle, IDLE_PAUSE_MS)
+}
+function resumeFromIdle() {
+	if (!idlePaused) return
+	idlePaused = false
+	const el = $('idle-prompt')
+	if (el) el.hidden = true
+	livePoll.dueAt = 0
+	livePoll.kick()
+	boards.kick()
+	wake()
+	resetIdleTimer()
+}
+$('idle-resume')?.addEventListener('click', resumeFromIdle)
+for (const ev of ['pointerdown', 'keydown', 'wheel']) window.addEventListener(ev, resetIdleTimer, { passive: true })
 // Hidden: nothing is asked. Back in view: each loop asks once it is due, as it would have (never at once just for
 // coming back, so that flicking between tabs asks no more often).
 document.addEventListener('visibilitychange', () => {
 	if (document.hidden) {
+		clearTimeout(idleTimer)
+		idleTimer = undefined
 		livePoll.stop()
 		boards.stop()
 		return
 	}
-	livePoll.kick()
-	boards.kick()
-	wake()
+	if (!idlePaused) {
+		livePoll.kick()
+		boards.kick()
+		wake()
+		resetIdleTimer()
+	}
 })
 const link = (href, text) => `<a href="${href}" target="_blank" rel="noopener">${text}</a>`
 /** Each position source, as the hosted page credits it (docs/POSITIONS.md §3.6). */
@@ -600,7 +638,7 @@ const boards = createPoller({
 		return r
 	},
 	every: () => (data?.hosted && boardEmpty() ? BOARD_EMPTY_MS : BOARD_MS),
-	hidden: () => document.hidden || bake || dead,
+	hidden: () => document.hidden || bake || dead || idlePaused,
 	active: () => $('d-flights').open,
 })
 
@@ -1774,6 +1812,7 @@ const sky = () => {
 try {
 	// What is live is asked for at once, alongside the map: it needs nothing of it (and is not asked when baking).
 	livePoll.kick()
+	resetIdleTimer()
 	const mapRequest = fetch(`/api/airport?v=${MAP_VERSION}`)
 	const res = await mapRequest
 	$('intro-step').textContent = 'Loading the landscape…'
