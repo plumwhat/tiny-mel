@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>tiny-mel</Name>
+  <Repository>ghcr.io/plumwhat/tiny-mel:latest</Repository>
+  <Registry>https://github.com/plumwhat/tiny-mel/pkgs/container/tiny-mel</Registry>
+  <Network>bridge</Network>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Project>https://github.com/plumwhat/tiny-mel</Project>
+  <Overview>A small live 3D miniature model of Melbourne Airport (YMML / MEL) with real-time ADS-B flights, terminals, runways, and METAR weather.</Overview>
+  <Category>Other: Tools:</Category>
+  <WebUI>http://[IP]:[PORT:8787]/</WebUI>
+  <Icon>https://raw.githubusercontent.com/plumwhat/tiny-mel/main/public/favicon.svg</Icon>
+  <Config Name="WebUI Port" Target="8787" Default="8787" Mode="tcp" Description="HTTP port for Tiny MEL web interface" Type="Port" Display="always" Required="true" Mask="false">8787</Config>
+  <Config Name="Appdata" Target="/app/data" Default="/mnt/user/appdata/tiny-mel" Mode="rw" Description="Persistent storage for airport map, routes cache, and learned stands" Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/tiny-mel</Config>
+  <Config Name="Timezone" Target="TZ" Default="Australia/Melbourne" Mode="" Description="Container timezone" Type="Variable" Display="always" Required="false" Mask="false">Australia/Melbourne</Config>
+  <Config Name="ADSB.lol API Key (Optional)" Target="ADSB_LOL_KEY" Default="" Mode="" Description="Optional free key from adsb.lol/mmb for 1,000 requests/day instead of 500" Type="Variable" Display="always" Required="false" Mask="true"/>
+</Container>

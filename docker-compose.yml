@@ -1,0 +1,14 @@
+services:
+  tiny-mel:
+    image: ghcr.io/plumwhat/tiny-mel:latest
+    container_name: tiny-mel
+    restart: unless-stopped
+    ports:
+      - "8787:8787"
+    environment:
+      - TZ=Australia/Melbourne
+      - PORT=8787
+      # Optional: get a free API key at https://adsb.lol/mmb for 1,000 req/day instead of 500
+      # - ADSB_LOL_KEY=
+    volumes:
+      - /mnt/user/appdata/tiny-mel:/app/data

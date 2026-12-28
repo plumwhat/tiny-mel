@@ -1,0 +1,13 @@
+node_modules
+.git
+.env
+data/*
+!data/airport.json
+test
+tools
+docs
+worker
+authored
+assets
+scripts
+*.log
